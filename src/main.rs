@@ -178,6 +178,20 @@ fn main() {
             });
         }
     }
+    {
+        let mut light = avoengine::Static_light.lock().unwrap();
+        light.push(avoengine::Light_components{
+            light_x: 0.0,
+            light_y: 2.0,
+            light_z: 0.0,
+            light_RGB_color: [255,255,255],
+            light_power: 10.0,
+            light_cone_angle: 360.0,
+            light_pitch: 0.0,
+            light_yaw: 0.0,
+            light_special_name: "none".to_string()
+        });
+    }
 
     avoengine::gui::GUI_SCENE.lock().unwrap().push(avoengine::gui::GuiElement::Text { template:"FPS: {fps}".into(), color:[255,255,255,255], font:"proportional".into(), size:15.0, anchor:avoengine::gui::Anchor::TopLeft, offset:(10.0,10.0) });
     avoengine::gui::GUI_SCENE.lock().unwrap().push(avoengine::gui::GuiElement::Text { template:"X:{cam_x} Y:{cam_y} Z:{cam_z}".into(), color:[255,255,255,255], font:"proportional".into(), size:15.0, anchor:avoengine::gui::Anchor::TopLeft, offset:(10.0,32.0) });
@@ -191,6 +205,7 @@ fn main() {
     }
 
     avoengine::render::Bake_static_scene();
+    avoengine::render::Bake_light();
     {
         let mut lm = avoengine::Pseudo_light_map.lock().unwrap();
         lm.push(avoengine::Draw_components {
