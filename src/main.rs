@@ -2,12 +2,15 @@ use avoengine::*;
 use std::collections::HashMap;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
+
 fn sub(a: [f32; 3], b: [f32; 3]) -> [f32; 3] {
     [a[0] - b[0], a[1] - b[1], a[2] - b[2]]
 }
+
 fn dot(a: [f32; 3], b: [f32; 3]) -> f32 {
     a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
 }
+
 fn cross(a: [f32; 3], b: [f32; 3]) -> [f32; 3] {
     [
         a[1] * b[2] - a[2] * b[1],
@@ -15,6 +18,7 @@ fn cross(a: [f32; 3], b: [f32; 3]) -> [f32; 3] {
         a[0] * b[1] - a[1] * b[0],
     ]
 }
+
 fn ray_tri(
     origin: [f32; 3],
     dir: [f32; 3],
@@ -37,6 +41,7 @@ fn ray_tri(
     let t = f * dot(e2, q);
     if t > 1e-4 { Some(t) } else { None }
 }
+
 fn raycast_scene(origin: [f32; 3], dir: [f32; 3]) -> Option<([f32; 3], [f32; 3])> {
     let static_result: Option<(f32, [f32; 3], [f32; 3])> = {
         let scene = avoengine::Static_scene.lock().unwrap();
@@ -74,6 +79,7 @@ fn raycast_scene(origin: [f32; 3], dir: [f32; 3]) -> Option<([f32; 3], [f32; 3])
         (None, None) => None,
     }
 }
+
 fn offset_toward_triangle(hit: [f32; 3], tri_centroid: [f32; 3]) -> [f32; 3] {
     let d = sub(tri_centroid, hit);
     let dl = (d[0]*d[0] + d[1]*d[1] + d[2]*d[2]).sqrt();
@@ -82,6 +88,7 @@ fn offset_toward_triangle(hit: [f32; 3], tri_centroid: [f32; 3]) -> [f32; 3] {
         [hit[0] + d[0]*k, hit[1] + d[1]*k, hit[2] + d[2]*k]
     } else { hit }
 }
+
 const PLAYER_NAME: &str = "__player";
 const MODEL_NAME: &str = "mark";
 const PLAYER_HEIGHT: f32 = 1.9;
@@ -93,7 +100,8 @@ const JUMP_FORCE: f32 = 300.0;
 const SPEED_THRESHOLD: f32 = 0.05;
 const EXPLOSION_FORCE: f32 = 800.0;
 const EXPLOSION_LIGHT_FRAMES: u32 = 10;
-const EXPLOSION_LIGHT_NAME: &str = "__explosion_flash";
+const EXPLOSION_LIGHT_NAME: &str = "_explosion_flash";
+
 fn make_explosion_light() -> avoengine::Light_components {
     avoengine::Light_components {
         light_x: 0.0,
@@ -107,6 +115,7 @@ fn make_explosion_light() -> avoengine::Light_components {
         light_special_name: EXPLOSION_LIGHT_NAME.to_string(),
     }
 }
+
 fn main() {
     avoengine::Engine_setup();
     let tile_vertices: Vec<f32> = vec![
@@ -120,8 +129,8 @@ fn main() {
         -1.0,-1.0,-1.0,  1.0, 1.0,-1.0,  1.0,-1.0,-1.0,
         -1.0,-1.0,-1.0, -1.0,-1.0, 1.0, -1.0, 1.0, 1.0,
         -1.0,-1.0,-1.0, -1.0, 1.0, 1.0, -1.0, 1.0,-1.0,
-         1.0,-1.0,-1.0,  1.0, 1.0,-1.0,  1.0, 1.0, 1.0,
-         1.0,-1.0,-1.0,  1.0, 1.0, 1.0,  1.0,-1.0, 1.0,
+        1.0,-1.0,-1.0,  1.0, 1.0,-1.0,  1.0, 1.0, 1.0,
+        1.0,-1.0,-1.0,   1.0, 1.0, 1.0,  1.0,-1.0, 1.0,
         -1.0, 1.0,-1.0, -1.0, 1.0, 1.0,  1.0, 1.0, 1.0,
         -1.0, 1.0,-1.0,  1.0, 1.0, 1.0,  1.0, 1.0,-1.0,
         -1.0,-1.0,-1.0,  1.0,-1.0,-1.0,  1.0,-1.0, 1.0,
@@ -131,12 +140,12 @@ fn main() {
     let hl = PLAYER_LENGTH * 0.5;
     let player_vertices: Vec<f32> = vec![
         -hw, 0.0,          -hl,
-         hw, 0.0,          -hl,
-         hw, 0.0,           hl,
+        hw, 0.0,          -hl,
+        hw, 0.0,           hl,
         -hw, 0.0,           hl,
         -hw, PLAYER_HEIGHT, -hl,
-         hw, PLAYER_HEIGHT, -hl,
-         hw, PLAYER_HEIGHT,  hl,
+        hw, PLAYER_HEIGHT, -hl,
+        hw, PLAYER_HEIGHT,  hl,
         -hw, PLAYER_HEIGHT,  hl,
     ];
     {
@@ -174,7 +183,7 @@ fn main() {
             properties: fp, special_name: "floor".to_string(),
         });
         for (px,py,pz,name) in [(7.0,1.0,7.0,"cube_red"),(-9.0,1.0,-9.0,"cube_blue"),(-5.0,1.0,5.0,"cube_magenta")] {
-            let mut props = HashMap::new(); props.insert("collision".to_string(),"1".to_string());
+            let mut props = HashMap::new(); props.insert("collision".to_string(), "1".to_string());
             physics.push(avoengine::Physics_components {
                 x:px,y:py,z:pz, pitch:0.0,yaw:0.0,roll:0.0,
                 vertices: cube_vertices.clone(), properties: props, special_name: name.to_string(),
@@ -195,21 +204,21 @@ fn main() {
             light_special_name: "none".to_string()
         });
     }
-    avoengine::gui::GUI_SCENE.lock().unwrap().push(avoengine::gui::GuiElement::Text { template:"FPS: {fps}".into(), color:[255,255,255,255], font:"proportional".into(), size:15.0, anchor:avoengine::gui::Anchor::TopLeft, offset:(10.0,10.0) });
-    avoengine::gui::GUI_SCENE.lock().unwrap().push(avoengine::gui::GuiElement::Text { template:"X:{cam_x} Y:{cam_y} Z:{cam_z}".into(), color:[255,255,255,255], font:"proportional".into(), size:15.0, anchor:avoengine::gui::Anchor::TopLeft, offset:(10.0,32.0) });
-    avoengine::gui::GUI_SCENE.lock().unwrap().push(avoengine::gui::GuiElement::Text { template:"Yaw:{yaw} Pitch:{pitch}".into(), color:[255,255,255,255], font:"proportional".into(), size:15.0, anchor:avoengine::gui::Anchor::TopLeft, offset:(10.0,54.0) });
-    avoengine::gui::GUI_SCENE.lock().unwrap().push(avoengine::gui::GuiElement::Text { template:"{player_speed}".into(), color:[255,255,255,255], font:"proportional".into(), size:15.0, anchor:avoengine::gui::Anchor::TopRight, offset:(-10.0,10.0) });
+    avoengine::gui::GUI_SCENE.lock().unwrap().push(avoengine::gui::GuiElement::Text { template: "FPS: {fps}".into(), color:[255,255,255,255], font: "proportional".into(), size:15.0, anchor:avoengine::gui::Anchor::TopLeft, offset:(10.0,10.0) });
+    avoengine::gui::GUI_SCENE.lock().unwrap().push(avoengine::gui::GuiElement::Text { template: "X:{cam_x} Y:{cam_y} Z:{cam_z}".into(), color:[255,255,255,255], font: "proportional".into(), size:15.0, anchor:avoengine::gui::Anchor::TopLeft, offset:(10.0,32.0) });
+    avoengine::gui::GUI_SCENE.lock().unwrap().push(avoengine::gui::GuiElement::Text { template: "Yaw:{yaw} Pitch:{pitch}".into(), color:[255,255,255,255], font: "proportional".into(), size:15.0, anchor:avoengine::gui::Anchor::TopLeft, offset:(10.0,54.0) });
+    avoengine::gui::GUI_SCENE.lock().unwrap().push(avoengine::gui::GuiElement::Text { template: "{player_speed}".into(), color:[255,255,255,255], font: "proportional".into(), size:15.0, anchor:avoengine::gui::Anchor::TopRight, offset:(-10.0,10.0) });
     {
         let mut o = avoengine::gui::GUI_OBJECTS.lock().unwrap();
-        o.insert("fps".into(),"0".into()); o.insert("cam_x".into(),"0".into()); o.insert("cam_y".into(),"0".into());
-        o.insert("cam_z".into(),"0".into()); o.insert("yaw".into(),"0".into()); o.insert("pitch".into(),"0".into());
-        o.insert("player_speed".into(),"0".into());
+        o.insert("fps".into(), "0".into()); o.insert("cam_x".into(), "0".into()); o.insert("cam_y".into(), "0".into());
+        o.insert("cam_z".into(), "0".into()); o.insert("yaw".into(), "0".into()); o.insert("pitch".into(), "0".into());
+        o.insert("player_speed".into(), "0".into());
     }
     avoengine::render::Bake_static_scene();
     avoengine::render::Bake_light();
     {
         let mut lm = avoengine::Pseudo_light_map.lock().unwrap();
-        lm.push(avoengine::Draw_components {
+        lm.push(avoengine::Draw_components  {
             x:10.0,y:0.0,z:0.0, pitch:0.0,yaw:0.0,roll:0.0,
             vertices: vec![-10.0,-10.0,10.0, 10.0,-10.0,10.0, 10.0,10.0,10.0, -10.0,-10.0,10.0, 10.0,10.0,10.0, -10.0,10.0,10.0, -10.0,-10.0,-10.0, -10.0,10.0,-10.0, 10.0,10.0,-10.0, -10.0,-10.0,-10.0, 10.0,10.0,-10.0, 10.0,-10.0,-10.0, -10.0,-10.0,-10.0, -10.0,-10.0,10.0, -10.0,10.0,10.0, -10.0,-10.0,-10.0, -10.0,10.0,10.0, -10.0,10.0,-10.0, 10.0,-10.0,-10.0, 10.0,10.0,-10.0, 10.0,10.0,10.0, 10.0,-10.0,-10.0, 10.0,10.0,10.0, 10.0,-10.0,10.0, -10.0,10.0,-10.0, -10.0,10.0,10.0, 10.0,10.0,10.0, -10.0,10.0,-10.0, 10.0,10.0,10.0, 10.0,10.0,-10.0, -10.0,-10.0,-10.0, 10.0,-10.0,-10.0, 10.0,-10.0,10.0, -10.0,-10.0,-10.0, 10.0,-10.0,10.0, -10.0,-10.0,10.0],
             RGBA_color:[255,255,255,255], properties:HashMap::new(), special_name:String::new(),
@@ -221,10 +230,10 @@ fn main() {
         let mut p = avoengine::physics::Dynamic_physics_components::new(PLAYER_NAME.to_string());
         p.x=0.0; p.y=5.0; p.z=0.0;
         p.vertices = player_vertices.clone();
-        p.properties.insert("collision".into(),"1".into());
-        p.properties.insert("has_gravity".into(),"1".into());
-        p.properties.insert("resistance".into(),"0.5".into());
-        p.properties.insert("mass".into(),"7.5".into());
+        p.properties.insert("collision".into(), "1".into());
+        p.properties.insert("has_gravity".into(), "1".into());
+        p.properties.insert("resistance".into(), "0.5".into());
+        p.properties.insert("mass".into(), "7.5".into());
         avoengine::physics::Physics_queue.lock().unwrap().push(p);
     }
     if let Some(ir) = avoengine::gltf_parser::Import_gltf("data/mark(31_10_2026).gltf".to_string()) {
@@ -252,7 +261,7 @@ fn main() {
                 let tri_ji = if js+3 <= full_import.joint_indices.len() { full_import.joint_indices[js..js+3].to_vec() } else { vec![[0,0,0,0];3] };
                 let tri_jw = if js+3 <= full_import.joint_weights.len() { full_import.joint_weights[js..js+3].to_vec() } else { vec![[1.0,0.0,0.0,0.0];3] };
                 let uv_str = format!("{},{} {},{} {},{}", tri_uvs[0],tri_uvs[1], tri_uvs[2],tri_uvs[3], tri_uvs[4],tri_uvs[5]);
-                let pname = format!("office_tri_{}", i);
+                let pname = format!("office_tri{}", i);
                 let mut phys = avoengine::physics::Dynamic_physics_components::new(pname.clone());
                 phys.x = office_import_point[0]; phys.y = office_import_point[1]; phys.z = office_import_point[2];
                 phys.vertices = tri_verts.clone();
@@ -334,10 +343,10 @@ fn main() {
             let mut q = avoengine::physics::Physics_queue.lock().unwrap();
             if let Some(p) = q.iter_mut().find(|p| p.special_name == PLAYER_NAME) {
                 if noclip {
-                    p.properties.insert("collision".into(),"0".into()); p.properties.insert("has_gravity".into(),"0".into());
+                    p.properties.insert("collision".into(), "0".into()); p.properties.insert("has_gravity".into(), "0".into());
                     p.Clear_forces(); p.x=cp[0]; p.y=cp[1]-PLAYER_HEIGHT; p.z=cp[2];
                 } else {
-                    p.properties.insert("collision".into(),"1".into()); p.properties.insert("has_gravity".into(),"1".into());
+                    p.properties.insert("collision".into(), "1".into()); p.properties.insert("has_gravity".into(), "1".into());
                     p.Clear_forces();
                 }
             }
@@ -382,7 +391,7 @@ fn main() {
                 if hc { let mut q=avoengine::physics::Physics_queue.lock().unwrap(); if let Some(p)=q.iter_mut().find(|p|p.special_name==PLAYER_NAME){p.Add_force([0.0,JUMP_FORCE,0.0]);} }
             }
         }
-        physics::Update_physics();
+        avoengine::physics::Update_physics();
         avoengine::sound::Play_sound();
         if !office_triangles.is_empty() {
             let mut dq = avoengine::render::Draw_queue.lock().unwrap();
@@ -394,25 +403,48 @@ fn main() {
             }
         }
         let bp = keys.iter().any(|k| *k == 5);
-        if bp && !b_was_pressed && !office_triangles.is_empty() {
-            let mut pq = avoengine::physics::Physics_queue.lock().unwrap();
-            for (_, pi, ctr) in &office_triangles {
-                if let Some(p) = pq.get_mut(*pi) {
-                    p.properties.insert("has_gravity".into(), "1".into());
-                    let wx=p.x+ctr[0]; let wy=p.y+ctr[1]; let wz=p.z+ctr[2];
-                    let dx=wx-office_import_point[0]; let dy=wy-office_import_point[1]; let dz=wz-office_import_point[2];
-                    let dsq=dx*dx+dy*dy+dz*dz;
-                    if dsq > 1e-6 {
-                        let d=dsq.sqrt(); let fm=EXPLOSION_FORCE/(d+0.5); let id=1.0/d;
-                        p.Add_force([dx*id*fm, dy*id*fm, dz*id*fm]);
-                    } else { p.Add_force([0.0, EXPLOSION_FORCE*0.5, 0.0]); }
-                }
-            }
-            println!("[game] Explosion triggered!");
-            explosion_lights.push(EXPLOSION_LIGHT_FRAMES);
+        if bp && !b_was_pressed {
             {
-                let mut lq = avoengine::Light_queue.lock().unwrap();
-                lq.push(make_explosion_light());
+                let mut sounds = avoengine::Sounds.lock().unwrap();
+                sounds.retain(|s| s.special_name != "biggun3");
+                sounds.push(avoengine::Sound_components {
+                    path: "data/biggun3.wav".into(),
+                    x: 0.0,
+                    y: 0.1,
+                    z: 0.0,
+                    time: 0,
+                    properties: HashMap::new(),
+                    special_name: "biggun3".into(),
+                });
+            }
+            if !office_triangles.is_empty() {
+                let mut pq = avoengine::physics::Physics_queue.lock().unwrap();
+                for (_, pi, ctr) in &office_triangles {
+                    if let Some(p) = pq.get_mut(*pi) {
+                        p.properties.insert("has_gravity".into(), "1".into());
+                        let wx = p.x + ctr[0];
+                        let wy = p.y + ctr[1];
+                        let wz = p.z + ctr[2];
+                        let dx = wx - office_import_point[0];
+                        let dy = wy - office_import_point[1];
+                        let dz = wz - office_import_point[2];
+                        let dsq = dx * dx + dy * dy + dz * dz;
+                        if dsq > 1e-6 {
+                            let d = dsq.sqrt();
+                            let fm = EXPLOSION_FORCE / (d + 0.5);
+                            let id = 1.0 / d;
+                            p.Add_force([dx * id * fm, dy * id * fm, dz * id * fm]);
+                        } else {
+                            p.Add_force([0.0, EXPLOSION_FORCE * 0.5, 0.0]);
+                        }
+                    }
+                }
+                println!("[game] Explosion triggered!");
+                explosion_lights.push(EXPLOSION_LIGHT_FRAMES);
+                {
+                    let mut lq = avoengine::Light_queue.lock().unwrap();
+                    lq.push(make_explosion_light());
+                }
             }
         }
         b_was_pressed = bp;
@@ -445,7 +477,7 @@ fn main() {
             _ => None,
         };
         if ppa.is_some() { prev_player_pos=ppa; prev_speed_time=now; }
-        let hv = sv.map(|s|s>SPEED_THRESHOLD).unwrap_or(false);
+        let hv = sv.map(|s|s > SPEED_THRESHOLD).unwrap_or(false);
         if !noclip {
             if let Some((px,py,pz)) = ppn {
                 let yr=cyaw.to_radians(); let pr=cpitch.to_radians();
@@ -461,14 +493,14 @@ fn main() {
                 m.yaw = cyaw;
                 if !noclip {
                     if og {
-                        if !prev_on_ground { m.Stop_all_animations(); m.Play_animation("end_jump".into()); m.properties.insert("default_animation".into(),"default".into()); current_anim_state="end_jump".into(); }
-                        else if hv { if current_anim_state!="walk" { m.Stop_all_animations(); m.properties.insert("default_animation".into(),"walk".into()); current_anim_state="walk".into(); } }
-                        else { if current_anim_state!="default" && current_anim_state!="end_jump" { m.Stop_all_animations(); m.properties.insert("default_animation".into(),"default".into()); current_anim_state="default".into(); } else if current_anim_state=="end_jump" && m.animations_in_play.is_empty() { m.properties.insert("default_animation".into(),"default".into()); current_anim_state="default".into(); } }
+                        if !prev_on_ground { m.Stop_all_animations(); m.Play_animation("end_jump".into()); m.properties.insert("default_animation".into(), "default".into()); current_anim_state="end_jump".into(); }
+                        else if hv { if current_anim_state!="walk" { m.Stop_all_animations(); m.properties.insert("default_animation".into(), "walk".into()); current_anim_state="walk".into(); } }
+                        else { if current_anim_state!="default" && current_anim_state!="end_jump" { m.Stop_all_animations(); m.properties.insert("default_animation".into(), "default".into()); current_anim_state="default".into(); } else if current_anim_state=="end_jump" && m.animations_in_play.is_empty() { m.properties.insert("default_animation".into(), "default".into()); current_anim_state="default".into(); } }
                     } else {
-                        if prev_on_ground { m.Stop_all_animations(); m.Play_animation("start_jump".into()); m.properties.insert("default_animation".into(),"jump_default".into()); current_anim_state="start_jump".into(); }
-                        else { if current_anim_state=="start_jump" && !m.animations_in_play.contains(&"start_jump".into()) { current_anim_state="jump_default".into(); } if current_anim_state!="jump_default" && current_anim_state!="start_jump" { m.Stop_all_animations(); m.properties.insert("default_animation".into(),"jump_default".into()); current_anim_state="jump_default".into(); } }
+                        if prev_on_ground { m.Stop_all_animations(); m.Play_animation("start_jump".into()); m.properties.insert("default_animation".into(), "jump_default".into()); current_anim_state="start_jump".into(); }
+                        else { if current_anim_state=="start_jump" && !m.animations_in_play.contains(&"start_jump".into()) { current_anim_state="jump_default".into(); } if current_anim_state!="jump_default" && current_anim_state!="start_jump" { m.Stop_all_animations(); m.properties.insert("default_animation".into(), "jump_default".into()); current_anim_state="jump_default".into(); } }
                     }
-                } else { if current_anim_state!="default" { m.Stop_all_animations(); m.properties.insert("default_animation".into(),"default".into()); current_anim_state="default".into(); } }
+                } else { if current_anim_state!="default" { m.Stop_all_animations(); m.properties.insert("default_animation".into(), "default".into()); current_anim_state="default".into(); } }
             }
         }
         prev_on_ground = og;
@@ -490,14 +522,14 @@ fn main() {
         let vp = keys.iter().any(|k|*k==25);
         if vp && !v_was_pressed {
             let mut s = avoengine::Sounds.lock().unwrap(); s.retain(|x|x.special_name!="voyager");
-            s.push(avoengine::Sound_components{path:"data/voyager.wav".into(),x:0.0,y:1.0,z:0.0,time:0,properties:HashMap::new(),special_name:"voyager".into()});
+            s.push(avoengine::Sound_components{path: "data/voyager.wav".into(),x:0.0,y:1.0,z:0.0,time:0,properties:HashMap::new(),special_name: "voyager".into()});
         }
         v_was_pressed = vp;
         let cp = keys.iter().any(|k|*k==6);
         if cp && !c_was_pressed { avoengine::Sounds.lock().unwrap().clear(); }
         c_was_pressed = cp;
         avoengine::render::Render_frame();
-        window::Update_frame();
+        avoengine::window::Update_frame();
         frame_count += 1;
         let el = last_time.elapsed();
         if el >= Duration::from_millis(1000) {
